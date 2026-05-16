@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClockFace } from "@/components/ClockFace";
-import { useAlarms } from "@/context/AlarmsContext";
+import { NextAlarmCountdown } from "@/components/NextAlarmCountdown";
 import { useSchedules } from "@/context/SchedulesContext";
 import { useColors } from "@/hooks/useColors";
 import { DAY_NAMES_FULL } from "@/types";
@@ -20,23 +20,12 @@ export default function TodayScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { alarms } = useAlarms();
   const { schedules, isWorkDay } = useSchedules();
 
   const now = new Date();
   const todayIndex = now.getDay();
 
   const activeSchedules = schedules.filter((s) => isWorkDay(s.id));
-
-  const nextAlarms = alarms
-    .filter((a) => a.isEnabled)
-    .filter((a) => {
-      if (a.scheduleId) return isWorkDay(a.scheduleId);
-      if (a.days.length === 0) return true;
-      return a.days.includes(todayIndex);
-    })
-    .sort((a, b) => a.time.localeCompare(b.time))
-    .slice(0, 3);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : 0;
@@ -94,58 +83,13 @@ export default function TodayScreen() {
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
-            PRÓXIMOS ALARMES
+            CONTAGEM REGRESSIVA
           </Text>
           <TouchableOpacity onPress={() => router.push("/(tabs)/alarms")}>
-            <Text style={[styles.seeAll, { color: colors.primary }]}>Ver todos</Text>
+            <Text style={[styles.seeAll, { color: colors.primary }]}>Ver alarmes</Text>
           </TouchableOpacity>
         </View>
-
-        {nextAlarms.length === 0 ? (
-          <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Feather name="bell-off" size={20} color={colors.mutedForeground} />
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              Nenhum alarme ativo
-            </Text>
-          </View>
-        ) : (
-          nextAlarms.map((alarm) => {
-            const [h, m] = alarm.time.split(":").map(Number);
-            const isPM = h >= 12;
-            const dh = h % 12 === 0 ? 12 : h % 12;
-            const dm = m.toString().padStart(2, "0");
-            const linked = alarm.scheduleId ? schedules.find((s) => s.id === alarm.scheduleId) : null;
-
-            return (
-              <TouchableOpacity
-                key={alarm.id}
-                style={[styles.alarmRow, { backgroundColor: colors.card, borderColor: colors.border }]}
-                onPress={() => router.push("/(tabs)/alarms")}
-                activeOpacity={0.8}
-              >
-                <View>
-                  <Text style={[styles.alarmTime, { color: colors.foreground }]}>
-                    {dh}:{dm}{" "}
-                    <Text style={[styles.alarmAmpm, { color: colors.mutedForeground }]}>
-                      {isPM ? "PM" : "AM"}
-                    </Text>
-                  </Text>
-                  {alarm.label ? (
-                    <Text style={[styles.alarmLabel, { color: colors.mutedForeground }]}>
-                      {alarm.label}
-                    </Text>
-                  ) : null}
-                </View>
-                {linked && (
-                  <View style={[styles.badge, { backgroundColor: linked.color + "25" }]}>
-                    <View style={[styles.dot, { backgroundColor: linked.color }]} />
-                    <Text style={[styles.badgeText, { color: linked.color }]}>{linked.name}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            );
-          })
-        )}
+        <NextAlarmCountdown />
       </View>
 
       <View style={styles.section}>
