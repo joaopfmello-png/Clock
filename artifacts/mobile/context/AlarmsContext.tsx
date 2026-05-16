@@ -64,7 +64,11 @@ export function AlarmsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((data) => {
-      if (data) setAlarms(JSON.parse(data));
+      if (data) {
+        const parsed: Alarm[] = JSON.parse(data);
+        const migrated = parsed.map((a) => ({ sound: "campainha" as const, ...a }));
+        setAlarms(migrated);
+      }
     });
   }, []);
 

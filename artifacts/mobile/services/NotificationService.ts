@@ -20,12 +20,21 @@ export async function requestNotificationPermissions(): Promise<boolean> {
   return status === "granted";
 }
 
+const SOUND_LABELS: Record<string, string> = {
+  campainha: "Campainha",
+  digital: "Digital",
+  suave: "Suave",
+  classico: "Clássico",
+  urgente: "Urgente",
+};
+
 function buildContent(alarm: Alarm) {
+  const soundLabel = SOUND_LABELS[alarm.sound] ?? "Campainha";
   return {
     title: alarm.label || "Alarme",
-    body: `${alarm.time} — ${alarm.label || "Hora de acordar!"}`,
+    body: `${alarm.time} · ${soundLabel}${alarm.label ? ` — ${alarm.label}` : ""}`,
     sound: true,
-    data: { alarmId: alarm.id },
+    data: { alarmId: alarm.id, sound: alarm.sound },
   };
 }
 

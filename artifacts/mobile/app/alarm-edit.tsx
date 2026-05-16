@@ -1,8 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Platform,
   ScrollView,
   StyleSheet,
@@ -15,7 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAlarms } from "@/context/AlarmsContext";
 import { useSchedules } from "@/context/SchedulesContext";
 import { useColors } from "@/hooks/useColors";
-import { DAY_NAMES_SHORT } from "@/types";
+import { previewSound, stopPreview } from "@/services/SoundService";
+import { ALARM_SOUNDS, AlarmSound, DAY_NAMES_SHORT } from "@/types";
 
 export default function AlarmEditScreen() {
   const colors = useColors();
@@ -32,8 +34,22 @@ export default function AlarmEditScreen() {
   const [label, setLabel] = useState(existing?.label ?? "");
   const [days, setDays] = useState<number[]>(existing?.days ?? []);
   const [scheduleId, setScheduleId] = useState<string | undefined>(existing?.scheduleId);
+  const [sound, setSound] = useState<AlarmSound>(existing?.sound ?? "campainha");
+  const [previewing, setPreviewing] = useState<AlarmSound | null>(null);
 
   const timeStr = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+
+  const handlePreview = async (s: AlarmSound) => {
+    if (previewing === s) {
+      await stopPreview();
+      setPreviewing(null);
+      return;
+    }
+    setPreviewing(s);
+    Haptics.selectionAsync();
+    await previewSound(s);
+    setPreviewing(null);
+  };
 
   const toggleDay = (day: number) => {
     Haptics.selectionAsync();
@@ -55,9 +71,9 @@ export default function AlarmEditScreen() {
   const handleSave = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (existing && id) {
-      updateAlarm(id, { label, time: timeStr, days, isEnabled: existing.isEnabled, scheduleId }, schedules, isWorkDay);
+      updateAlarm(id, { label, time: timeStr, days, isEnabled: existing.isEnabled, scheduleId, sound }, schedules, isWorkDay);
     } else {
-      addAlarm({ label, time: timeStr, days, isEnabled: true, scheduleId }, schedules, isWorkDay);
+      addAlarm({ label, time: timeStr, days, isEnabled: true, scheduleId, sound }, schedules, isWorkDay);
     }
     router.back();
   };
@@ -121,6 +137,68 @@ export default function AlarmEditScreen() {
             value={label}
             onChangeText={setLabel}
           />
+        </View>
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>SOM DO ALARME</Text>
+          {ALARM_SOUNDS.map((opt) => {
+            const active = sound === opt.id;
+            const isPlaying = previewing === opt.id;
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                style={[
+                  styles.soundOption,
+                  {
+                    borderColor: active ? colors.primary : colors.border,
+                    backgroundColor: active ? colors.primary + "15" : "transparent",
+                  },
+                ]}
+                onPress={() => {
+                  setSound(opt.id);
+                  Haptics.selectionAsync();
+                }}
+                activeOpacity={0.8}
+              >
+                <View style={styles.soundLeft}>
+                  <View
+                    style={[
+                      styles.soundIconCircle,
+                      { backgroundColor: active ? colors.primary + "25" : colors.secondary },
+                    ]}
+                  >
+                    <Feather
+                      name={opt.icon as any}
+                      size={16}
+                      color={active ? colors.primary : colors.mutedForeground}
+                    />
+                  </View>
+                  <View>
+                    <Text style={[styles.soundLabel, { color: active ? colors.primary : colors.foreground }]}>
+                      {opt.label}
+                    </Text>
+                    <Text style={[styles.soundDesc, { color: colors.mutedForeground }]}>
+                      {opt.description}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.soundRight}>
+                  {active && <Feather name="check" size={16} color={colors.primary} />}
+                  <TouchableOpacity
+                    style={[styles.playBtn, { backgroundColor: colors.secondary }]}
+                    onPress={() => handlePreview(opt.id)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    {isPlaying ? (
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    ) : (
+                      <Feather name="play" size={14} color={colors.mutedForeground} />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -270,4 +348,18 @@ const styles = StyleSheet.create({
   scheduleOptionLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
   scheduleOptionText: { fontSize: 15, fontFamily: "Inter_500Medium" },
   colorDot: { width: 10, height: 10, borderRadius: 5 },
+  soundOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  soundLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
+  soundIconCircle: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  soundLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  soundDesc: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
+  soundRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  playBtn: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
 });

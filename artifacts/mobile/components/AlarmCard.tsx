@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useColors } from "@/hooks/useColors";
-import { Alarm, DAY_NAMES_SHORT } from "@/types";
+import { ALARM_SOUNDS, Alarm, DAY_NAMES_SHORT } from "@/types";
 
 interface Props {
   alarm: Alarm;
@@ -101,6 +101,18 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
             ) : null}
             <View style={styles.meta}>
               <Text style={[styles.days, { color: colors.mutedForeground }]}>{daysLabel}</Text>
+              {alarm.sound && alarm.sound !== "campainha" && (
+                <View style={styles.chip}>
+                  <Feather
+                    name={(ALARM_SOUNDS.find((s) => s.id === alarm.sound)?.icon ?? "bell") as any}
+                    size={10}
+                    color={colors.mutedForeground}
+                  />
+                  <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
+                    {ALARM_SOUNDS.find((s) => s.id === alarm.sound)?.label ?? "Campainha"}
+                  </Text>
+                </View>
+              )}
               {scheduleName ? (
                 <View style={[styles.badge, { backgroundColor: (scheduleColor ?? colors.primary) + "25" }]}>
                   <View style={[styles.dot, { backgroundColor: scheduleColor ?? colors.primary }]} />
@@ -180,6 +192,15 @@ const styles = StyleSheet.create({
   },
   days: {
     fontSize: 12,
+    fontFamily: "Inter_400Regular",
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  chipText: {
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
   },
   badge: {
