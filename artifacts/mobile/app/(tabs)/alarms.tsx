@@ -21,7 +21,7 @@ export default function AlarmsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { alarms, toggleAlarm, deleteAlarm } = useAlarms();
-  const { schedules } = useSchedules();
+  const { schedules, isWorkDay } = useSchedules();
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -54,7 +54,7 @@ export default function AlarmsScreen() {
               alarm={item}
               scheduleName={schedule?.name}
               scheduleColor={schedule?.color}
-              onToggle={() => toggleAlarm(item.id)}
+              onToggle={() => toggleAlarm(item.id, schedules, isWorkDay)}
               onPress={() => router.push({ pathname: "/alarm-edit", params: { id: item.id } })}
               onDelete={() => deleteAlarm(item.id)}
             />

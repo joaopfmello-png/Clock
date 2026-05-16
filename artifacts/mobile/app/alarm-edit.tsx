@@ -23,7 +23,7 @@ export default function AlarmEditScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { alarms, addAlarm, updateAlarm } = useAlarms();
-  const { schedules } = useSchedules();
+  const { schedules, isWorkDay } = useSchedules();
 
   const existing = id ? alarms.find((a) => a.id === id) : null;
 
@@ -55,9 +55,9 @@ export default function AlarmEditScreen() {
   const handleSave = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (existing && id) {
-      updateAlarm(id, { label, time: timeStr, days, isEnabled: existing.isEnabled, scheduleId });
+      updateAlarm(id, { label, time: timeStr, days, isEnabled: existing.isEnabled, scheduleId }, schedules, isWorkDay);
     } else {
-      addAlarm({ label, time: timeStr, days, isEnabled: true, scheduleId });
+      addAlarm({ label, time: timeStr, days, isEnabled: true, scheduleId }, schedules, isWorkDay);
     }
     router.back();
   };
