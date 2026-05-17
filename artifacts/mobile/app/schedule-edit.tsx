@@ -373,8 +373,14 @@ export default function ScheduleEditScreen() {
               Ciclo {cycleWork}×{cycleOff}: trabalha {cycleWork} dias, folga {cycleOff} dias, repete
             </Text>
             <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 4 }]}>
-              DIA DE INÍCIO DO CICLO
+              PRIMEIRO DIA DE TRABALHO
             </Text>
+            <View style={[styles.calendarNote, { backgroundColor: color + "15", borderColor: color + "40" }]}>
+              <Feather name="info" size={13} color={color} />
+              <Text style={[styles.calendarNoteText, { color: colors.mutedForeground }]}>
+                Selecione o dia da semana que coincide com o seu primeiro dia de trabalho da escala
+              </Text>
+            </View>
             <WeekCalendar selectedDate={cycleStartDate} onSelect={setCycleStartDate} color={color} />
           </View>
         )}
@@ -426,8 +432,14 @@ export default function ScheduleEditScreen() {
             </Text>
 
             <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 4 }]}>
-              DIA DE INÍCIO DO PLANTÃO
+              PRIMEIRO DIA DO PLANTÃO
             </Text>
+            <View style={[styles.calendarNote, { backgroundColor: color + "15", borderColor: color + "40" }]}>
+              <Feather name="info" size={13} color={color} />
+              <Text style={[styles.calendarNoteText, { color: colors.mutedForeground }]}>
+                Selecione o dia da semana que coincide com o seu primeiro dia de trabalho da escala
+              </Text>
+            </View>
             <WeekCalendar selectedDate={hourlyStartDate} onSelect={setHourlyStartDate} color={color} />
 
             <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 4 }]}>
@@ -493,6 +505,16 @@ const styles = StyleSheet.create({
   cycleValue: { fontSize: 24, fontFamily: "Inter_700Bold", minWidth: 30, textAlign: "center" },
   cycleDivider: { width: 1, height: 60 },
   hint: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  calendarNote: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  calendarNoteText: { fontSize: 12, fontFamily: "Inter_400Regular", flex: 1, lineHeight: 18 },
   timeInputRow: {
     flexDirection: "row",
     alignItems: "center",
