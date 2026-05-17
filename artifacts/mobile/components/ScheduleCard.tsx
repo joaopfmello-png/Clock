@@ -85,24 +85,16 @@ export function ScheduleCard({ schedule, alarmCount, isWorkingToday, onPress, on
             <Text style={[styles.pattern, { color: colors.mutedForeground }]} numberOfLines={1}>
               {patternLabel}
             </Text>
-            <View style={styles.footer}>
-              {schedule.shifts.length > 0 && (
-                <View style={styles.chip}>
-                  <Feather name="clock" size={11} color={colors.mutedForeground} />
-                  <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
-                    {schedule.shifts.length} turno{schedule.shifts.length !== 1 ? "s" : ""}
-                  </Text>
-                </View>
-              )}
-              {alarmCount > 0 && (
+            {alarmCount > 0 && (
+              <View style={styles.footer}>
                 <View style={styles.chip}>
                   <Feather name="bell" size={11} color={colors.mutedForeground} />
                   <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
                     {alarmCount} alarme{alarmCount !== 1 ? "s" : ""}
                   </Text>
                 </View>
-              )}
-            </View>
+              </View>
+            )}
           </View>
           <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
         </TouchableOpacity>

@@ -27,13 +27,6 @@ export interface Alarm {
 
 export type ScheduleType = "fixed" | "rotating";
 
-export interface Shift {
-  id: string;
-  name: string;
-  startTime: string;
-  endTime: string;
-}
-
 export interface WorkSchedule {
   id: string;
   name: string;
@@ -42,7 +35,6 @@ export interface WorkSchedule {
   workDays?: number[];
   cyclePattern?: number[];
   cycleStartDate?: string;
-  shifts: Shift[];
 }
 
 export const SCHEDULE_COLORS = [

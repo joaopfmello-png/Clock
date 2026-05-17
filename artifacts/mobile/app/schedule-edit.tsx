@@ -14,11 +14,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSchedules } from "@/context/SchedulesContext";
 import { useColors } from "@/hooks/useColors";
-import { DAY_NAMES_SHORT, SCHEDULE_COLORS, ScheduleType, Shift, WorkSchedule } from "@/types";
+import { DAY_NAMES_SHORT, SCHEDULE_COLORS, ScheduleType, WorkSchedule } from "@/types";
 
-function generateId() {
-  return Date.now().toString() + Math.random().toString(36).substr(2, 9);
-}
 
 export default function ScheduleEditScreen() {
   const colors = useColors();
@@ -42,31 +39,11 @@ export default function ScheduleEditScreen() {
   const [cycleStartDate, setCycleStartDate] = useState(
     existing?.cycleStartDate ?? new Date().toISOString().split("T")[0]
   );
-  const [shifts, setShifts] = useState<Shift[]>(existing?.shifts ?? []);
-  const [newShiftName, setNewShiftName] = useState("");
-  const [newShiftStart, setNewShiftStart] = useState("08:00");
-  const [newShiftEnd, setNewShiftEnd] = useState("17:00");
-
   const toggleDay = (day: number) => {
     Haptics.selectionAsync();
     setWorkDays((prev) =>
       prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
     );
-  };
-
-  const addShift = () => {
-    if (!newShiftName.trim()) return;
-    Haptics.selectionAsync();
-    setShifts((prev) => [
-      ...prev,
-      { id: generateId(), name: newShiftName.trim(), startTime: newShiftStart, endTime: newShiftEnd },
-    ]);
-    setNewShiftName("");
-  };
-
-  const removeShift = (shiftId: string) => {
-    Haptics.selectionAsync();
-    setShifts((prev) => prev.filter((s) => s.id !== shiftId));
   };
 
   const handleSave = () => {
@@ -84,7 +61,6 @@ export default function ScheduleEditScreen() {
       name: name.trim(),
       type,
       color,
-      shifts,
       ...(type === "fixed" ? { workDays } : {}),
       ...(type === "rotating" ? { cyclePattern, cycleStartDate } : {}),
     };
@@ -285,54 +261,6 @@ export default function ScheduleEditScreen() {
           </View>
         )}
 
-        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>TURNOS (OPCIONAL)</Text>
-          {shifts.map((shift) => (
-            <View key={shift.id} style={[styles.shiftRow, { borderColor: colors.border }]}>
-              <View>
-                <Text style={[styles.shiftName, { color: colors.foreground }]}>{shift.name}</Text>
-                <Text style={[styles.shiftTime, { color: colors.mutedForeground }]}>
-                  {shift.startTime} – {shift.endTime}
-                </Text>
-              </View>
-              <TouchableOpacity onPress={() => removeShift(shift.id)}>
-                <Feather name="x" size={18} color={colors.destructive} />
-              </TouchableOpacity>
-            </View>
-          ))}
-          <View style={[styles.addShift, { borderColor: colors.border }]}>
-            <TextInput
-              style={[styles.shiftInput, { color: colors.foreground }]}
-              placeholder="Nome do turno"
-              placeholderTextColor={colors.mutedForeground}
-              value={newShiftName}
-              onChangeText={setNewShiftName}
-            />
-            <View style={styles.shiftTimes}>
-              <TextInput
-                style={[styles.timeInput, { color: colors.foreground, borderColor: colors.border }]}
-                value={newShiftStart}
-                onChangeText={setNewShiftStart}
-                placeholder="HH:MM"
-                placeholderTextColor={colors.mutedForeground}
-              />
-              <Text style={[styles.shiftTimeSep, { color: colors.mutedForeground }]}>–</Text>
-              <TextInput
-                style={[styles.timeInput, { color: colors.foreground, borderColor: colors.border }]}
-                value={newShiftEnd}
-                onChangeText={setNewShiftEnd}
-                placeholder="HH:MM"
-                placeholderTextColor={colors.mutedForeground}
-              />
-              <TouchableOpacity
-                style={[styles.addShiftBtn, { backgroundColor: color }]}
-                onPress={addShift}
-              >
-                <Feather name="plus" size={16} color="#fff" />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
       </ScrollView>
     </View>
   );
@@ -382,19 +310,4 @@ const styles = StyleSheet.create({
   dateRow: { gap: 6 },
   dateLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   dateInput: { borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 15, fontFamily: "Inter_400Regular" },
-  shiftRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    paddingBottom: 10,
-  },
-  shiftName: { fontSize: 15, fontFamily: "Inter_500Medium" },
-  shiftTime: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  addShift: { borderTopWidth: 1, paddingTop: 10, gap: 8 },
-  shiftInput: { fontSize: 15, fontFamily: "Inter_400Regular" },
-  shiftTimes: { flexDirection: "row", alignItems: "center", gap: 8 },
-  timeInput: { flex: 1, borderWidth: 1, borderRadius: 8, padding: 8, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
-  shiftTimeSep: { fontSize: 14 },
-  addShiftBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
 });

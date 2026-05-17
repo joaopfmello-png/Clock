@@ -48,9 +48,7 @@ export default function TodayScreen() {
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
             ESCALAS DE HOJE
           </Text>
-          {activeSchedules.map((s) => {
-            const shift = s.shifts[0];
-            return (
+          {activeSchedules.map((s) => (
               <View
                 key={s.id}
                 style={[styles.scheduleRow, { backgroundColor: colors.card, borderColor: colors.border }]}
@@ -58,18 +56,12 @@ export default function TodayScreen() {
                 <View style={[styles.scheduleAccent, { backgroundColor: s.color }]} />
                 <View style={styles.scheduleInfo}>
                   <Text style={[styles.scheduleName, { color: colors.foreground }]}>{s.name}</Text>
-                  {shift && (
-                    <Text style={[styles.scheduleShift, { color: colors.mutedForeground }]}>
-                      {shift.name} · {shift.startTime} – {shift.endTime}
-                    </Text>
-                  )}
                 </View>
                 <View style={[styles.workingBadge, { backgroundColor: s.color + "25" }]}>
                   <Text style={[styles.workingText, { color: s.color }]}>Trabalhando</Text>
                 </View>
               </View>
-            );
-          })}
+            ))}
         </View>
       ) : (
         <View style={[styles.restCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -182,7 +174,6 @@ const styles = StyleSheet.create({
   scheduleAccent: { width: 4, alignSelf: "stretch", marginRight: 12 },
   scheduleInfo: { flex: 1 },
   scheduleName: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  scheduleShift: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   workingBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   workingText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   restCard: {
