@@ -25,7 +25,7 @@ export interface Alarm {
   sound: AlarmSound;
 }
 
-export type ScheduleType = "fixed" | "rotating";
+export type ScheduleType = "fixed" | "rotating" | "hourly";
 
 export interface WorkSchedule {
   id: string;
@@ -35,6 +35,9 @@ export interface WorkSchedule {
   workDays?: number[];
   cyclePattern?: number[];
   cycleStartDate?: string;
+  cycleWorkHours?: number;
+  cycleRestHours?: number;
+  cycleStartTime?: string;
 }
 
 export const SCHEDULE_COLORS = [

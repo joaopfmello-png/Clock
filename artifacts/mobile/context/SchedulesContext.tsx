@@ -75,6 +75,39 @@ export function SchedulesProvider({ children }: { children: React.ReactNode }) {
         return schedule.cyclePattern[pos] === 1;
       }
 
+      if (
+        schedule.type === "hourly" &&
+        schedule.cycleWorkHours &&
+        schedule.cycleRestHours &&
+        schedule.cycleStartDate
+      ) {
+        const startTime = schedule.cycleStartTime ?? "07:00";
+        const [sh, sm] = startTime.split(":").map(Number);
+        const cycleStart = new Date(schedule.cycleStartDate);
+        cycleStart.setHours(sh, sm, 0, 0);
+
+        const cycleLenMs = (schedule.cycleWorkHours + schedule.cycleRestHours) * 3600 * 1000;
+        const workLenMs = schedule.cycleWorkHours * 3600 * 1000;
+
+        const dayStart = new Date(date);
+        dayStart.setHours(0, 0, 0, 0);
+        const dayEnd = new Date(date);
+        dayEnd.setHours(23, 59, 59, 999);
+
+        if (dayEnd < cycleStart) return false;
+
+        const diffMs = dayStart.getTime() - cycleStart.getTime();
+        const cyclesElapsed = diffMs > 0 ? Math.floor(diffMs / cycleLenMs) : 0;
+        const checkBase = cycleStart.getTime() + cyclesElapsed * cycleLenMs;
+
+        for (let i = 0; i < 2; i++) {
+          const workStart = checkBase + i * cycleLenMs;
+          const workEnd = workStart + workLenMs;
+          if (workStart <= dayEnd.getTime() && workEnd >= dayStart.getTime()) return true;
+        }
+        return false;
+      }
+
       return false;
     },
     [schedules]

@@ -3,7 +3,6 @@ import * as Haptics from "expo-haptics";
 import React, { useRef } from "react";
 import {
   Animated,
-  Platform,
   StyleSheet,
   Switch,
   Text,
@@ -67,6 +66,16 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
     }
   };
 
+  const handleToggle = () => {
+    if (swiped) {
+      setSwiped(false);
+      Animated.timing(translateX, { toValue: 0, duration: 200, useNativeDriver: true }).start();
+    } else {
+      Haptics.selectionAsync();
+      onToggle();
+    }
+  };
+
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity
@@ -77,9 +86,7 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
         <Feather name="trash-2" size={20} color="#fff" />
       </TouchableOpacity>
       <Animated.View style={{ transform: [{ translateX }] }}>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={handlePress}
+        <View
           style={[
             styles.card,
             {
@@ -89,7 +96,7 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
             },
           ]}
         >
-          <View style={styles.left}>
+          <TouchableOpacity style={styles.left} activeOpacity={0.7} onPress={handlePress}>
             <View style={styles.timeRow}>
               <Text style={[styles.time, { color: alarm.isEnabled ? colors.foreground : colors.mutedForeground }]}>
                 {displayHour}:{displayMinute}
@@ -120,18 +127,15 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
                 </View>
               ) : null}
             </View>
-          </View>
+          </TouchableOpacity>
           <Switch
             value={alarm.isEnabled}
-            onValueChange={() => {
-              Haptics.selectionAsync();
-              onToggle();
-            }}
+            onValueChange={handleToggle}
             trackColor={{ false: colors.border, true: colors.primary + "60" }}
             thumbColor={alarm.isEnabled ? colors.primary : colors.mutedForeground}
             ios_backgroundColor={colors.border}
           />
-        </TouchableOpacity>
+        </View>
       </Animated.View>
     </View>
   );
