@@ -18,7 +18,13 @@
     },
     "android": {},
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/icon.png",
+      "name": "Alarme & Escala de Trabalho",
+      "shortName": "Alarme Escala",
+      "description": "Aplicativo de alarme com escala de trabalho. Configure escalas fixas, rotativas ou por hora (12×36, 24×48) e nunca perca um horário de plantão.",
+      "themeColor": "#0A0E1A",
+      "backgroundColor": "#0A0E1A",
+      "lang": "pt-BR"
     },
     "plugins": [
       [

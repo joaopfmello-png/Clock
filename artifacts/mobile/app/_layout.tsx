@@ -7,6 +7,7 @@ import {
 } from "@expo-google-fonts/inter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import Head from "expo-router/head";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -60,6 +61,22 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <Head>
+        <title>Alarme & Escala de Trabalho</title>
+        <meta
+          name="description"
+          content="Aplicativo de alarme com escala de trabalho. Configure escalas fixas, rotativas ou por hora (12×36, 24×48) e nunca perca um horário de plantão."
+        />
+        <meta name="theme-color" content="#0A0E1A" />
+        <meta property="og:title" content="Alarme & Escala de Trabalho" />
+        <meta
+          property="og:description"
+          content="Alarmes inteligentes sincronizados com sua escala — dias fixos, ciclos rotativos e escalas por hora."
+        />
+        <meta name="twitter:card" content="summary" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </Head>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <SchedulesProvider>
