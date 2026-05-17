@@ -19,9 +19,10 @@ interface Props {
   onToggle: () => void;
   onPress: () => void;
   onDelete: () => void;
+  onLongPress: () => void;
 }
 
-export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPress, onDelete }: Props) {
+export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPress, onDelete, onLongPress }: Props) {
   const colors = useColors();
   const translateX = useRef(new Animated.Value(0)).current;
   const [swiped, setSwiped] = React.useState(false);
@@ -66,6 +67,11 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
     }
   };
 
+  const handleLongPress = () => {
+    if (swiped) return;
+    onLongPress();
+  };
+
   const handleToggle = () => {
     if (swiped) {
       setSwiped(false);
@@ -95,7 +101,13 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
             },
           ]}
         >
-          <TouchableOpacity style={[styles.left, { opacity: alarm.isEnabled ? 1 : 0.45 }]} activeOpacity={0.7} onPress={handlePress}>
+          <TouchableOpacity
+            style={[styles.left, { opacity: alarm.isEnabled ? 1 : 0.45 }]}
+            activeOpacity={0.7}
+            onPress={handlePress}
+            onLongPress={handleLongPress}
+            delayLongPress={500}
+          >
             <View style={styles.timeRow}>
               <Text style={[styles.time, { color: alarm.isEnabled ? colors.foreground : colors.mutedForeground }]}>
                 {displayHour}:{displayMinute}
@@ -163,9 +175,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
   },
-  left: {
-    flex: 1,
-  },
+  left: { flex: 1 },
   timeRow: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -193,19 +203,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
     flexWrap: "wrap",
   },
-  days: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-  },
-  chipText: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-  },
+  days: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 3 },
+  chipText: { fontSize: 11, fontFamily: "Inter_400Regular" },
   badge: {
     flexDirection: "row",
     alignItems: "center",
@@ -214,13 +214,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 20,
   },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontFamily: "Inter_500Medium",
-  },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  badgeText: { fontSize: 11, fontFamily: "Inter_500Medium" },
 });

@@ -17,9 +17,10 @@ interface Props {
   isWorkingToday: boolean;
   onPress: () => void;
   onDelete: () => void;
+  onLongPress: () => void;
 }
 
-export function ScheduleCard({ schedule, alarmCount, isWorkingToday, onPress, onDelete }: Props) {
+export function ScheduleCard({ schedule, alarmCount, isWorkingToday, onPress, onDelete, onLongPress }: Props) {
   const colors = useColors();
   const translateX = useRef(new Animated.Value(0)).current;
   const [swiped, setSwiped] = React.useState(false);
@@ -43,7 +44,17 @@ export function ScheduleCard({ schedule, alarmCount, isWorkingToday, onPress, on
     }
   };
 
-  const typeLabel = schedule.type === "fixed" ? "Dias fixos" : "Escala rotativa";
+  const handleLongPress = () => {
+    if (swiped) return;
+    onLongPress();
+  };
+
+  const typeLabel =
+    schedule.type === "fixed"
+      ? "Dias fixos"
+      : schedule.type === "hourly"
+      ? "Por hora"
+      : "Escala rotativa";
 
   const patternLabel =
     schedule.type === "fixed"
@@ -52,8 +63,10 @@ export function ScheduleCard({ schedule, alarmCount, isWorkingToday, onPress, on
           .sort((a, b) => a - b)
           .map((d) => DAY_NAMES_SHORT[d])
           .join(", ") || "Nenhum dia"
+      : schedule.type === "hourly"
+      ? `${schedule.cycleWorkHours}h×${schedule.cycleRestHours}h`
       : schedule.cyclePattern
-      ? `${schedule.cyclePattern.filter((x) => x === 1).length} trab. / ${schedule.cyclePattern.filter((x) => x === 0).length} folga (ciclo de ${schedule.cyclePattern.length})`
+      ? `${schedule.cyclePattern.filter((x) => x === 1).length}×${schedule.cyclePattern.filter((x) => x === 0).length} (ciclo de ${schedule.cyclePattern.length} dias)`
       : "";
 
   return (
@@ -69,6 +82,8 @@ export function ScheduleCard({ schedule, alarmCount, isWorkingToday, onPress, on
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={handlePress}
+          onLongPress={handleLongPress}
+          delayLongPress={500}
           style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
         >
           <View style={[styles.accent, { backgroundColor: schedule.color }]} />
@@ -135,48 +150,14 @@ const styles = StyleSheet.create({
     marginRight: 14,
     marginLeft: 0,
   },
-  content: {
-    flex: 1,
-    gap: 3,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  name: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
-  todayBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
-  todayText: {
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
-  },
-  type: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  pattern: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  footer: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 6,
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  chipText: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-  },
+  content: { flex: 1, gap: 3 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8 },
+  name: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  todayBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
+  todayText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  type: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  pattern: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  footer: { flexDirection: "row", gap: 10, marginTop: 6 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 4 },
+  chipText: { fontSize: 11, fontFamily: "Inter_400Regular" },
 });
