@@ -69,9 +69,9 @@ export function SchedulesProvider({ children }: { children: React.ReactNode }) {
         const target = new Date(date);
         target.setHours(0, 0, 0, 0);
         const diffDays = Math.floor((target.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays < 0) return false;
         const cycleLen = schedule.cyclePattern.length;
-        const pos = diffDays % cycleLen;
+        // Use proper modular arithmetic so the cycle extends retroactively into the past
+        const pos = ((diffDays % cycleLen) + cycleLen) % cycleLen;
         return schedule.cyclePattern[pos] === 1;
       }
 
@@ -94,14 +94,15 @@ export function SchedulesProvider({ children }: { children: React.ReactNode }) {
         const dayEnd = new Date(date);
         dayEnd.setHours(23, 59, 59, 999);
 
-        if (dayEnd < cycleStart) return false;
-
+        // Find the cycle boundary just at or before dayStart using modular arithmetic
+        // Works for both past and future dates relative to cycleStart
         const diffMs = dayStart.getTime() - cycleStart.getTime();
-        const cyclesElapsed = diffMs > 0 ? Math.floor(diffMs / cycleLenMs) : 0;
-        const checkBase = cycleStart.getTime() + cyclesElapsed * cycleLenMs;
+        const posInCycleMs = ((diffMs % cycleLenMs) + cycleLenMs) % cycleLenMs;
+        const cycleBase = dayStart.getTime() - posInCycleMs;
 
+        // Check current and next cycle window for overlap with the target day
         for (let i = 0; i < 2; i++) {
-          const workStart = checkBase + i * cycleLenMs;
+          const workStart = cycleBase + i * cycleLenMs;
           const workEnd = workStart + workLenMs;
           if (workStart <= dayEnd.getTime() && workEnd >= dayStart.getTime()) return true;
         }

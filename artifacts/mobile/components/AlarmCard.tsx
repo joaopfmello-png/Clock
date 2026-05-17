@@ -85,18 +85,17 @@ export function AlarmCard({ alarm, scheduleName, scheduleColor, onToggle, onPres
       >
         <Feather name="trash-2" size={20} color="#fff" />
       </TouchableOpacity>
-      <Animated.View style={{ transform: [{ translateX }] }}>
+      <Animated.View style={{ transform: [{ translateX }], backgroundColor: colors.card, borderRadius: 12 }}>
         <View
           style={[
             styles.card,
             {
               backgroundColor: colors.card,
               borderColor: alarm.isEnabled ? colors.primary + "40" : colors.border,
-              opacity: alarm.isEnabled ? 1 : 0.6,
             },
           ]}
         >
-          <TouchableOpacity style={styles.left} activeOpacity={0.7} onPress={handlePress}>
+          <TouchableOpacity style={[styles.left, { opacity: alarm.isEnabled ? 1 : 0.45 }]} activeOpacity={0.7} onPress={handlePress}>
             <View style={styles.timeRow}>
               <Text style={[styles.time, { color: alarm.isEnabled ? colors.foreground : colors.mutedForeground }]}>
                 {displayHour}:{displayMinute}
